@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Picture</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #a8123e;
+    --rose: #e8365d;
+    --blush: #f7c5c5;
+    --gold: #d4a853;
+    --deep: #1a0a0e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    background: var(--deep); font-family: 'Lora', serif;
+    cursor: crosshair; user-select: none;
+  }
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 55%, rgba(168,18,62,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 30% 40%, rgba(232,54,93,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 35% 45% at 70% 60%, rgba(212,168,83,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #1a0a0e 0%, #2a0f15 50%, #1a0a0e 100%);
+  }
+  #particleCanvas, #celebrationCanvas {
+    position: fixed; inset: 0; pointer-events: none;
+  }
+  #particleCanvas { z-index: 1; }
+  #celebrationCanvas { z-index: 55; }
+  .heart-scene {
+    position: fixed; inset: 0; z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .heart-scene.hide { opacity: 0; transform: scale(0.9); }
+  .main-heart {
+    position: relative; width: 220px; height: 220px;
+    animation: heartBeat 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 40px rgba(232,54,93,0.5)) drop-shadow(0 0 80px rgba(168,18,62,0.3));
+  }
+  .main-heart svg { width: 100%; height: 100%; }
+  .heart-ring {
+    position: absolute; top: 50%; left: 50%;
+    border-radius: 50%;
+    border: 1px solid rgba(232,54,93,0.15);
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  .heart-ring:nth-child(1) { width: 300px; height: 300px; transform: translate(-50%,-50%); }
+  .heart-ring:nth-child(2) { width: 380px; height: 380px; transform: translate(-50%,-50%); animation-delay: 0.8s; border-color: rgba(212,168,83,0.08); }
+  .heart-ring:nth-child(3) { width: 460px; height: 460px; transform: translate(-50%,-50%); animation-delay: 1.6s; border-color: rgba(247,197,197,0.06); }
+  @keyframes heartBeat {
+    0%,100% { transform: scale(1); }
+    15% { transform: scale(1.12); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+    60% { transform: scale(1); }
+  }
+  @keyframes ringPulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%,-50%) scale(1.08); opacity: 1; }
+  }
+  .love-text { margin-top: 40px; text-align: center; pointer-events: auto; }
+  .love-text .top-line {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(28px, 5vw, 44px); color: var(--gold);
+    text-shadow: 0 0 30px rgba(212,168,83,0.3), 0 2px 6px rgba(0,0,0,0.5);
+    letter-spacing: 2px; line-height: 1.2;
+    animation: textIn 2s ease-out 0.3s both; margin-bottom: 4px;
+  }
+  .love-text .for-binita {
+    font-family: 'Lora', serif; font-style: italic;
+    font-size: clamp(13px, 2vw, 17px);
+    color: rgba(212,168,83,0.55); letter-spacing: 5px;
+    text-transform: uppercase;
+    animation: textIn 2s ease-out 0.7s both; margin-bottom: 14px;
+  }
+  .love-text h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(42px, 8vw, 80px); color: var(--blush);
+    text-shadow: 0 0 40px rgba(232,54,93,0.4), 0 2px 8px rgba(0,0,0,0.5);
+    letter-spacing: 2px; line-height: 1.2;
+    animation: textIn 2s ease-out 1s both;
+  }
+  .love-text p {
+    font-family: 'Lora', serif; font-style: italic;
+    font-size: clamp(14px, 2.5vw, 20px);
+    color: rgba(247,197,197,0.5); margin-top: 12px;
+    letter-spacing: 4px; text-transform: uppercase;
+    animation: textIn 2s ease-out 1.5s both;
+  }
+  @keyframes textIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .mini-heart {
+    position: fixed; z-index: 3; pointer-events: none; opacity: 0;
+    animation: floatUp linear forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(0) rotate(0deg) scale(0.5); }
+    10% { opacity: 0.9; }
+    80% { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(-100vh) rotate(360deg) scale(1.2); }
+  }
+  .burst-heart {
+    position: fixed; z-index: 5; pointer-events: none;
+    animation: burstOut 0.8s ease-out forwards;
+  }
+  @keyframes burstOut {
+    0% { opacity: 1; transform: translate(0,0) scale(0.3) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1) rotate(var(--br)); }
+  }
+  .deco-line {
+    position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; align-items: center; gap: 16px;
+    animation: textIn 2s ease-out 1.8s both;
+    transition: opacity 0.8s ease;
+  }
+  .deco-line.hide { opacity: 0; pointer-events: none; }
+  .deco-line span {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.4;
+  }
+  .deco-line .diamond {
+    width: 6px; height: 6px; background: var(--gold);
+    transform: rotate(45deg); opacity: 0.5;
+  }
+  .hint {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    z-index: 2; font-family: 'Lora', serif; font-size: 12px;
+    color: rgba(247,197,197,0.25); letter-spacing: 3px;
+    text-transform: uppercase; white-space: nowrap;
+    animation: textIn 2s ease-out 2.4s both, hintPulse 4s ease-in-out 4.4s infinite;
+    transition: opacity 0.8s ease;
+  }
+  .hint.hide { opacity: 0; pointer-events: none; }
+  @keyframes hintPulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.5; } }
+  .vignette {
+    position: fixed; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 50%, rgba(10,4,6,0.7) 100%);
+  }
+  .light-rays {
+    position: fixed; top: -50%; left: 50%; transform: translateX(-50%);
+    width: 120%; height: 100%; z-index: 1; pointer-events: none;
+    background: conic-gradient(
+      from 240deg at 50% 0%,
+      transparent 0deg, rgba(232,54,93,0.03) 10deg, transparent 20deg,
+      rgba(212,168,83,0.02) 35deg, transparent 45deg,
+      rgba(232,54,93,0.03) 60deg, transparent 70deg,
+      rgba(247,197,197,0.02) 85deg, transparent 95deg,
+      rgba(232,54,93,0.02) 110deg, transparent 120deg
+    );
+    animation: raysRotate 30s linear infinite;
+  }
+  @keyframes raysRotate { to { transform: translateX(-50%) rotate(360deg); } }
+  .sparkleDot {
+    position: fixed; z-index: 3; width: 3px; height: 3px;
+    border-radius: 50%; background: var(--gold);
+    pointer-events: none; animation: sparkleAn 3s ease-in-out infinite;
+  }
+  @keyframes sparkleAn {
+    0%,100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 0.8; transform: scale(1); }
+  }
+
+  /* ===== VIDEO ===== */
+  .video-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(10,4,6,0.96);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .video-overlay.active { opacity: 1; pointer-events: auto; }
+  .video-wrapper {
+    position: relative;
+    height: 82vh;
+    aspect-ratio: 9/16;
+    max-width: 95vw;
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 0 60px rgba(232,54,93,0.3), 0 0 120px rgba(168,18,62,0.15);
+    border: 2px solid rgba(232,54,93,0.25);
+    transform: scale(0.8);
+    transition: transform 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    background: #000;
+  }
+  .video-overlay.active .video-wrapper { transform: scale(1); }
+  .video-wrapper iframe {
+    width: 100%; height: 100%; border: none; display: block;
+  }
+  .video-loading {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+    background: rgba(26,10,14,0.98); color: var(--blush);
+    font-family: 'Great Vibes', cursive; font-size: 24px;
+    transition: opacity 0.8s ease; z-index: 3;
+  }
+  .video-loading.gone { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 3px solid rgba(232,54,93,0.2);
+    border-top-color: var(--rose); border-radius: 50%;
+    animation: spinAn 0.9s linear infinite;
+  }
+  @keyframes spinAn { to { transform: rotate(360deg); } }
+  .video-close {
+    position: absolute; top: -46px; right: 0;
+    background: none; border: 1px solid rgba(247,197,197,0.3);
+    color: var(--blush); width: 36px; height: 36px;
+    border-radius: 50%; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease; z-index: 52;
+    font-family: 'Lora', serif;
+  }
+  .video-close:hover { background: rgba(232,54,93,0.25); border-color: var(--rose); transform: scale(1.1); }
+
+  /* ===== FINAL ===== */
+  .final-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(10,4,6,0.88);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1s ease;
+  }
+  .final-overlay.active { opacity: 1; pointer-events: auto; }
+  .final-msg {
+    text-align: center;
+    transform: scale(0.5); opacity: 0;
+    transition: all 1.2s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .final-overlay.active .final-msg {
+    transform: scale(1); opacity: 1; transition-delay: 0.3s;
+  }
+  .final-msg .line1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(36px, 7vw, 70px); color: var(--blush);
+    text-shadow: 0 0 50px rgba(232,54,93,0.5), 0 4px 12px rgba(0,0,0,0.6);
+    line-height: 1.3; margin-bottom: 8px;
+  }
+  .final-msg .line2 {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(22px, 4vw, 40px); color: var(--gold);
+    text-shadow: 0 0 30px rgba(212,168,83,0.4), 0 2px 8px rgba(0,0,0,0.5);
+    line-height: 1.4; margin-bottom: 20px;
+  }
+  .final-msg .line3 {
+    font-family: 'Lora', serif; font-style: italic;
+    font-size: clamp(12px, 2vw, 16px);
+    color: rgba(247,197,197,0.4); letter-spacing: 6px;
+    text-transform: uppercase;
+  }
+  .final-heart-deco {
+    margin-top: 30px;
+    animation: heartBeat 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(232,54,93,0.5));
+    opacity: 0; transition: opacity 1s ease 1.5s;
+  }
+  .final-overlay.active .final-heart-deco { opacity: 1; }
+
+  /* ===== CRACKER ===== */
+  .cracker-dot {
+    position: fixed; z-index: 58; pointer-events: none;
+    border-radius: 50%;
+    animation: crackerFly 1.4s ease-out forwards;
+  }
+  @keyframes crackerFly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    50% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(var(--cx), var(--cy)) scale(0.15); }
+  }
+  .cracker-streak {
+    position: fixed; z-index: 57; pointer-events: none;
+    width: 2px; border-radius: 1px;
+    animation: streakFly 1s ease-out forwards;
+  }
+  @keyframes streakFly {
+    0% { opacity: 1; height: 0; }
+    25% { height: var(--len); opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); }
+  }
+  .cracker-flash {
+    position: fixed; z-index: 59; pointer-events: none;
+    border-radius: 50%;
+    animation: flashPop 0.5s ease-out forwards;
+  }
+  @keyframes flashPop {
+    0% { transform: translate(-50%,-50%) scale(0); opacity: 0.9; }
+    100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+  }
+  .flower-petal {
+    position: fixed; z-index: 56; pointer-events: none;
+    animation: petalFall linear forwards;
+  }
+  @keyframes petalFall {
+    0% { opacity: 0; transform: translateY(-20px) rotate(0deg) scale(0.6); }
+    8% { opacity: 1; }
+    85% { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(110vh) rotate(var(--pr)) scale(1); }
+  }
+  @keyframes clickRing {
+    0% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(18); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,*::before,*::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+  @media (max-width: 600px) {
+    .video-wrapper { height: 78vh; border-radius: 10px; }
+    .video-close { top: -40px; width: 32px; height: 32px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="light-rays"></div>
+<canvas id="particleCanvas"></canvas>
+<div class="vignette"></div>
+
+<div class="heart-scene" id="heartScene">
+  <div class="heart-ring"></div>
+  <div class="heart-ring"></div>
+  <div class="heart-ring"></div>
+  <div class="main-heart">
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="heartGrad" cx="50%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#f7c5c5"/>
+          <stop offset="35%" stop-color="#e8365d"/>
+          <stop offset="75%" stop-color="#a8123e"/>
+          <stop offset="100%" stop-color="#6b0a28"/>
+        </radialGradient>
+        <radialGradient id="heartShine" cx="35%" cy="30%" r="30%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+        </radialGradient>
+        <filter id="heartGlow">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+      </defs>
+      <path d="M256 448l-30.164-27.211C118.718 322.927 48 258.373 48 180.5 48 118.005 98.005 68 160.5 68c34.867 0 68.357 16.186 95.5 41.595C283.143 84.186 316.633 68 351.5 68 413.995 68 464 118.005 464 180.5c0 77.873-70.718 142.427-177.836 240.289L256 448z"
+        fill="url(#heartGrad)" filter="url(#heartGlow)"/>
+      <path d="M256 448l-30.164-27.211C118.718 322.927 48 258.373 48 180.5 48 118.005 98.005 68 160.5 68c34.867 0 68.357 16.186 95.5 41.595C283.143 84.186 316.633 68 351.5 68 413.995 68 464 118.005 464 180.5c0 77.873-70.718 142.427-177.836 240.289L256 448z"
+        fill="url(#heartShine)"/>
+    </svg>
+  </div>
+  <div class="love-text">
+    <div class="top-line">Love You Maro Budi</div>
+    <div class="for-binita">For My Binita</div>
+    <h1>Forever Yours</h1>
+    <p>in every heartbeat</p>
+  </div>
+</div>
+
+<div class="deco-line" id="decoLine">
+  <span></span>
+  <div class="diamond"></div>
+  <span></span>
+</div>
+<div class="hint" id="hintText">click anywhere to spread love</div>
+
+<div class="video-overlay" id="videoOverlay">
+  <div class="video-wrapper">
+    <button class="video-close" id="videoClose" aria-label="Close video">&times;</button>
+    <div class="video-loading" id="videoLoading">
+      <div class="spinner"></div>
+      <span>Loading Video...</span>
+    </div>
+    <iframe id="videoFrame" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+  </div>
+</div>
+
+<canvas id="celebrationCanvas"></canvas>
+
+<div class="final-overlay" id="finalOverlay">
+  <div class="final-msg">
+    <div class="line1">Love You Budi</div>
+    <div class="line2">Thanks for Coming My Life Budi</div>
+    <div class="line3">with all my heart</div>
+  </div>
+  <div class="final-heart-deco">
+    <svg width="60" height="60" viewBox="0 0 24 24">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#e8365d"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+(function() {
+  var pC = document.getElementById('particleCanvas');
+  var pX = pC.getContext('2d');
+  var cC = document.getElementById('celebrationCanvas');
+  var cX = cC.getContext('2d');
+  var W = 0, H = 0;
+
+  function resizeAll() {
+    W = window.innerWidth; H = window.innerHeight;
+    pC.width = W; pC.height = H;
+    cC.width = W; cC.height = H;
+  }
+  resizeAll();
+  window.addEventListener('resize', resizeAll);
+
+  /* ===== Ambient Particles ===== */
+  var aP = [];
+  function Amb() { this.rs(true); }
+  Amb.prototype.rs = function(ini) {
+    this.x = Math.random()*W; this.y = ini ? Math.random()*H : H+10;
+    this.r = Math.random()*2+0.5; this.vx = (Math.random()-0.5)*0.3;
+    this.vy = -Math.random()*0.4-0.1; this.op = Math.random()*0.4+0.1;
+    this.h = Math.random()>0.7 ? 38 : 345+Math.random()*20;
+    this.s = this.h<100 ? 60 : 50; this.l = 55+Math.random()*20;
+    this.li = Math.random()*400+200; this.ml = this.li;
+  };
+  Amb.prototype.up = function() {
+    this.x+=this.vx; this.y+=this.vy; this.li--;
+    if(this.li<=0||this.y<-10||this.x<-10||this.x>W+10) this.rs(false);
+  };
+  Amb.prototype.dr = function() {
+    var f=Math.min(1,this.li/(this.ml*0.3),(this.ml-this.li)/(this.ml*0.1));
+    pX.beginPath(); pX.arc(this.x,this.y,Math.max(0.1,this.r),0,Math.PI*2);
+    pX.fillStyle='hsla('+this.h+','+this.s+'%,'+this.l+'%,'+(this.op*f)+')'; pX.fill();
+  };
+  var ii=0; for(ii=0;ii<80;ii++) aP.push(new Amb());
+  var aRun=true;
+  function aAn() {
+    if(!aRun) return;
+    pX.clearRect(0,0,W,H);
+    for(ii=0;ii<aP.length;ii++){aP[ii].up();aP[ii].dr();}
+    requestAnimationFrame(aAn);
+  }
+  aAn();
+
+  /* ===== Heart SVG ===== */
+  var hC=['#e8365d','#a8123e','#f7c5c5','#d4a853','#c73050','#f09098'];
+  function mH(sz,col) {
+    var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    s.setAttribute('width',sz); s.setAttribute('height',sz); s.setAttribute('viewBox','0 0 24 24');
+    s.innerHTML='<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="'+col+'"/>';
+    return s;
+  }
+
+  /* ===== Floating Hearts ===== */
+  function sF() {
+    var el=document.createElement('div'); el.className='mini-heart';
+    el.appendChild(mH(Math.random()*18+10,hC[Math.floor(Math.random()*hC.length)]));
+    el.style.left=Math.random()*100+'vw'; el.style.bottom='-30px';
+    var d=Math.random()*6+6; el.style.animationDuration=d+'s'; el.style.animationDelay=(Math.random()*0.5)+'s';
+    document.body.appendChild(el);
+    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},(d+1)*1000);
+  }
+  var fI=setInterval(sF,800);
+  var ji=0; for(ji=0;ji<8;ji++)(function(d){setTimeout(sF,d);})(ji*200);
+
+  /* ===== Sparkles ===== */
+  var ki=0; for(ki=0;ki<20;ki++){
+    var sp=document.createElement('div'); sp.className='sparkleDot';
+    sp.style.left=Math.random()*100+'vw'; sp.style.top=Math.random()*100+'vh';
+    sp.style.animationDelay=(Math.random()*3)+'s'; sp.style.animationDuration=(Math.random()*2+2)+'s';
+    if(Math.random()>0.6) sp.style.background='#f7c5c5';
+    document.body.appendChild(sp);
+  }
+
+  /* ===== Parallax ===== */
+  var hSc=document.getElementById('heartScene');
+  document.addEventListener('mousemove',function(e){
+    var cx=(e.clientX/W-0.5)*2, cy=(e.clientY/H-0.5)*2;
+    hSc.style.transform='translate('+(cx*-8)+'px,'+(cy*-6)+'px)';
+  });
+
+  /* ===== State ===== */
+  var vPlayed=false, state='main', endHandled=false;
+  var secTimer=null;
+
+  /* ===== Click ===== */
+  document.body.addEventListener('click',function(e){
+    if(state==='video'||state==='final') return;
+    if(e.target.closest&&e.target.closest('#videoOverlay')) return;
+    if(!vPlayed){vPlayed=true; oV(); return;}
+    bH(e.clientX,e.clientY);
+  });
+
+  function bH(x,y){
+    var c=12+Math.floor(Math.random()*8), bi=0;
+    for(bi=0;bi<c;bi++){
+      var el=document.createElement('div'); el.className='burst-heart';
+      el.appendChild(mH(Math.random()*22+8,hC[Math.floor(Math.random()*hC.length)]));
+      el.style.left=x+'px'; el.style.top=y+'px';
+      var a=(Math.PI*2/c)*bi+(Math.random()-0.5)*0.5, d=Math.random()*120+60;
+      el.style.setProperty('--bx',(Math.cos(a)*d)+'px');
+      el.style.setProperty('--by',(Math.sin(a)*d-40)+'px');
+      el.style.setProperty('--br',(Math.random()*360)+'deg');
+      document.body.appendChild(el);
+      (function(e2){setTimeout(function(){if(e2.parentNode)e2.parentNode.removeChild(e2);},900);})(el);
+    }
+    var rn=document.createElement('div');
+    rn.style.cssText='position:fixed;z-index:4;pointer-events:none;left:'+x+'px;top:'+y+'px;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(232,54,93,0.6);transform:translate(-50%,-50%) scale(1);animation:clickRing 0.8s ease-out forwards;';
+    document.body.appendChild(rn);
+    setTimeout(function(){if(rn.parentNode)rn.parentNode.removeChild(rn);},900);
+  }
+
+  /* ===== Video — 7 sec पछि automatic message ===== */
+  var vO=document.getElementById('videoOverlay');
+  var vL=document.getElementById('videoLoading');
+  var vF=document.getElementById('videoFrame');
+  var vCb=document.getElementById('videoClose');
+
+  var E_URL='https://streamable.com/e/esuei7?autoplay=1';
+
+  function oV(){
+    state='video';
+    endHandled=false;
+    hSc.classList.add('hide');
+    document.getElementById('decoLine').classList.add('hide');
+    document.getElementById('hintText').classList.add('hide');
+    vO.classList.add('active');
+
+    vL.classList.remove('gone');
+    vL.innerHTML='<div class="spinner"></div><span>Loading Video...</span>';
+
+    vF.src=E_URL;
+
+    vF.onload=function(){
+      /* Loader hide — video player ready */
+      setTimeout(function(){
+        vL.classList.add('gone');
+
+        /* ★★★ VIDEO PLAY भयो — अब 7 sec count गर्छ ★★★ */
+        secTimer=setTimeout(function(){
+          if(state==='video' && !endHandled){
+            onVideoEnd();
+          }
+        }, 7000);
+
+      }, 2000);
+    };
+
+    /* Fallback: iframe load नहुने case मा 9 sec पछि त trigger */
+    setTimeout(function(){
+      if(state==='video' && !endHandled && !secTimer){
+        secTimer=setTimeout(function(){
+          if(state==='video' && !endHandled) onVideoEnd();
+        }, 7000);
+      }
+    }, 4000);
+  }
+
+  function onVideoEnd(){
+    if(endHandled) return;
+    endHandled=true;
+    if(secTimer){clearTimeout(secTimer);secTimer=null;}
+
+    setTimeout(function(){
+      cV();
+      setTimeout(sCe,1000);
+    },800);
+  }
+
+  function cV(){
+    state='main';
+    if(secTimer){clearTimeout(secTimer);secTimer=null;}
+    vF.src='about:blank';
+    vO.classList.remove('active');
+    vL.classList.remove('gone');
+  }
+
+  vCb.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(endHandled) return;
+    onVideoEnd();
+  });
+
+  /* ===== Celebration ===== */
+  function sCe(){
+    state='final'; aRun=false; clearInterval(fI);
+    pX.clearRect(0,0,W,H);
+
+    setTimeout(function(){document.getElementById('finalOverlay').classList.add('active');},500);
+
+    var p1=[[W*0.2,H*0.3],[W*0.8,H*0.25],[W*0.5,H*0.2],[W*0.15,H*0.5],[W*0.85,H*0.45],[W*0.35,H*0.15],[W*0.65,H*0.55],[W*0.5,H*0.4]];
+    var ci=0;
+    for(ci=0;ci<p1.length;ci++)(function(p,d){setTimeout(function(){fC(p[0],p[1]);},d);})(p1[ci],ci*280);
+
+    setTimeout(function(){fC(W*0.3,H*0.35);fC(W*0.7,H*0.3);fC(W*0.5,H*0.5);},3000);
+    setTimeout(function(){fC(W*0.25,H*0.2);fC(W*0.75,H*0.5);fC(W*0.5,H*0.35);},5500);
+
+    sFl();
+    var fTm=setInterval(sFl,2200);
+    setTimeout(function(){clearInterval(fTm);},13000);
+
+    sSp();
+  }
+
+  /* ===== Cracker ===== */
+  var cCo=['#e8365d','#f7c5c5','#d4a853','#ff6b8a','#ffd700','#ff4444','#ff8c00','#ffaa33','#ffffff','#c73050'];
+
+  function fC(x,y){
+    var fl=document.createElement('div'); fl.className='cracker-flash';
+    fl.style.left=x+'px'; fl.style.top=y+'px'; fl.style.width='140px'; fl.style.height='140px';
+    fl.style.background='radial-gradient(circle,rgba(255,255,255,0.5) 0%,rgba(232,54,93,0.25) 40%,transparent 70%)';
+    document.body.appendChild(fl);
+    setTimeout(function(){if(fl.parentNode)fl.parentNode.removeChild(fl);},600);
+
+    var n=45+Math.floor(Math.random()*20), di=0;
+    for(di=0;di<n;di++){
+      var dt=document.createElement('div'); dt.className='cracker-dot';
+      var a=(Math.PI*2/n)*di+(Math.random()-0.5)*0.3, dd=Math.random()*200+50, ds=Math.random()*5+2;
+      var dc=cCo[Math.floor(Math.random()*cCo.length)];
+      dt.style.left=x+'px'; dt.style.top=y+'px'; dt.style.width=ds+'px'; dt.style.height=ds+'px';
+      dt.style.background=dc; dt.style.boxShadow='0 0 '+(ds*2)+'px '+dc;
+      dt.style.setProperty('--cx',(Math.cos(a)*dd)+'px'); dt.style.setProperty('--cy',(Math.sin(a)*dd)+'px');
+      dt.style.animationDuration=(Math.random()*0.7+0.8)+'s';
+      document.body.appendChild(dt);
+      (function(e2){setTimeout(function(){if(e2.parentNode)e2.parentNode.removeChild(e2);},1800);})(dt);
+    }
+    var si=0;
+    for(si=0;si<14;si++){
+      var sk=document.createElement('div'); sk.className='cracker-streak';
+      var a2=(Math.PI*2/14)*si+Math.random()*0.2, d2=Math.random()*150+60, ln=Math.random()*30+15;
+      var sc=cCo[Math.floor(Math.random()*cCo.length)];
+      sk.style.left=x+'px'; sk.style.top=y+'px';
+      sk.style.background='linear-gradient(to top,transparent,'+sc+')';
+      sk.style.transform='rotate('+(a2*180/Math.PI+90)+'deg)';
+      sk.style.setProperty('--sx',(Math.cos(a2)*d2)+'px');
+      sk.style.setProperty('--sy',(Math.sin(a2)*d2)+'px');
+      sk.style.setProperty('--sr',(a2*180/Math.PI+90)+'deg');
+      sk.style.setProperty('--len',ln+'px');
+      sk.style.animationDuration=(Math.random()*0.4+0.6)+'s';
+      document.body.appendChild(sk);
+      (function(e2){setTimeout(function(){if(e2.parentNode)e2.parentNode.removeChild(e2);},1400);})(sk);
+    }
+  }
+
+  /* ===== Flowers ===== */
+  var pCo=['#f7c5c5','#e8365d','#ff8fa3','#ffb3c1','#ff6b8a','#d4a853','#ffc2d1','#a8123e'];
+  function mP(sz,col){
+    var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    s.setAttribute('width',sz); s.setAttribute('height',sz); s.setAttribute('viewBox','0 0 30 30');
+    var r1=Math.floor(Math.random()*60-30), r2=Math.floor(Math.random()*90);
+    s.innerHTML='<ellipse cx="15" cy="15" rx="7" ry="12" fill="'+col+'" opacity="0.85" transform="rotate('+r1+' 15 15)"/><ellipse cx="15" cy="15" rx="4" ry="8" fill="'+col+'" opacity="0.5" transform="rotate('+r2+' 15 15)"/>';
+    return s;
+  }
+  function sFl(){
+    var n=15+Math.floor(Math.random()*10), pi=0;
+    for(pi=0;pi<n;pi++)(function(idx){
+      setTimeout(function(){
+        var el=document.createElement('div'); el.className='flower-petal';
+        el.appendChild(mP(Math.random()*18+10,pCo[Math.floor(Math.random()*pCo.length)]));
+        el.style.left=(Math.random()*100)+'vw'; el.style.top='-30px';
+        el.style.setProperty('--pr',(Math.random()*720-360)+'deg');
+        var d=Math.random()*5+4; el.style.animationDuration=d+'s'; el.style.animationDelay=(Math.random()*2)+'s';
+        document.body.appendChild(el);
+        setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},(d+3)*1000);
+      },idx*120);
+    })(pi);
+  }
+
+  /* ===== Celebration Sparkles ===== */
+  function sSp(){
+    var sp=[], st=Date.now(), dur=12000;
+    function CS(){
+      this.x=Math.random()*W; this.y=Math.random()*H; this.r=Math.random()*2.5+0.5;
+      this.vx=(Math.random()-0.5)*1.5; this.vy=(Math.random()-0.5)*1.5-0.3;
+      this.g=Math.random()>0.5; this.a=Math.random()*0.7+0.3;
+      this.li=Math.random()*80+40; this.ml=this.li;
+    }
+    CS.prototype.up=function(){this.x+=this.vx;this.y+=this.vy;this.vy+=0.015;this.li--;};
+    CS.prototype.dr=function(ctx){
+      var a=Math.max(0,this.li/this.ml)*this.a;
+      ctx.beginPath();ctx.arc(this.x,this.y,Math.max(0.1,this.r*(this.li/this.ml)),0,Math.PI*2);
+      ctx.fillStyle=this.g?'rgba(212,168,83,'+a+')':'rgba(232,54,93,'+a+')';ctx.fill();
+    };
+    function an(){
+      if(Date.now()-st>dur){cX.clearRect(0,0,W,H);return;}
+      cX.clearRect(0,0,W,H);
+      if(Math.random()<0.65) sp.push(new CS());
+      var al=[], i=0;
+      for(i=0;i<sp.length;i++){sp[i].up();if(sp[i].li>0){sp[i].dr(cX);al.push(sp[i]);}}
+      sp=al; requestAnimationFrame(an);
+    }
+    an();
+  }
+
+})();
+</script>
+
+</body>
+</html>
